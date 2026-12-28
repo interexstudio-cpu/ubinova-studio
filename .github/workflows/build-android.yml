@@ -13,7 +13,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -23,17 +23,51 @@ jobs:
 
       - name: Decode release keystore
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > upload-keystore.jks
+          set -e
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '[:space:]' | base64 -d > upload-keystore.jks
+          test -s upload-keystore.jks
 
-      - name: Init TWA project with Bubblewrap
+      - name: Install Bubblewrap CLI
         run: |
-          npx @bubblewrap/cli init --manifest=https://interexstudio-cpu.github.io/ubinova-studio/manifest.json --directory=twa --yes
+          npm install -g @bubblewrap/cli
+
+      - name: Init & build TWA project
+        run: |
+          set -e
+          MANIFEST_URL="https://interexstudio-cpu.github.io/ubinova-studio/manifest.json"
+          yes | bubblewrap init --manifest="$MANIFEST_URL" --directory=twa || true
+          if [ ! -f twa/twa-manifest.json ]; then
+            mkdir -p twa
+            cat > twa/twa-manifest.json <<'EOF'
+          {
+            "packageId": "com.interexstudio.ubinovastudio",
+            "host": "interexstudio-cpu.github.io",
+            "name": "Ubinova Studio",
+            "launcherName": "Ubinova",
+            "display": "standalone",
+            "themeColor": "#FFFFFF",
+            "navigationColor": "#FFFFFF",
+            "backgroundColor": "#FFFFFF",
+            "startUrl": "/ubinova-studio/",
+            "iconUrl": "https://interexstudio-cpu.github.io/ubinova-studio/icon-512.png",
+            "maskableIconUrl": "https://interexstudio-cpu.github.io/ubinova-studio/icon-512.png",
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "signingKey": {
+              "path": "../upload-keystore.jks",
+              "alias": "ubinova_release"
+            }
+          }
+          EOF
+          fi
           cd twa
-          npx @bubblewrap/cli build --skipPwaValidation
+          bubblewrap update --skipPwaValidation || true
+          bubblewrap build --skipPwaValidation
 
       - name: Sign & align APK (apksigner)
         run: |
-          ANDROID_BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          set -e
+          ANDROID_BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
           UNSIGNED_APK="twa/app/build/outputs/apk/release/app-release-unsigned.apk"
           ALIGNED_APK="twa/app/build/outputs/apk/release/ubinova-studio-aligned.apk"
           SIGNED_APK="twa/app/build/outputs/apk/release/ubinova-studio-signed.apk"
