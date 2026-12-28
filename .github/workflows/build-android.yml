@@ -6,6 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -16,6 +17,7 @@ jobs:
           node-version: "22"
 
       - name: Setup Java 17
+        id: java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,14 +33,21 @@ jobs:
         run: |
           npm install -g @bubblewrap/cli
 
-      - name: Init & build TWA project
+      - name: Configure Bubblewrap & build TWA project
+        timeout-minutes: 18
+        env:
+          JAVA_HOME: ${{ steps.java.outputs.path }}
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
         run: |
           set -e
-          MANIFEST_URL="https://interexstudio-cpu.github.io/ubinova-studio/manifest.json"
-          yes | bubblewrap init --manifest="$MANIFEST_URL" --directory=twa || true
-          if [ ! -f twa/twa-manifest.json ]; then
-            mkdir -p twa
-            cat > twa/twa-manifest.json <<'EOF'
+          mkdir -p twa ~/.bubblewrap
+          cat > ~/.bubblewrap/config.json <<EOF
+          {
+            "jdkPath": "${JAVA_HOME}",
+            "androidSdkPath": "${ANDROID_HOME}"
+          }
+          EOF
+          cat > twa/twa-manifest.json <<'EOF'
           {
             "packageId": "com.interexstudio.ubinovastudio",
             "host": "interexstudio-cpu.github.io",
@@ -59,10 +68,9 @@ jobs:
             }
           }
           EOF
-          fi
           cd twa
-          bubblewrap update --skipPwaValidation || true
-          bubblewrap build --skipPwaValidation
+          bubblewrap update --skipPwaValidation < /dev/null || true
+          bubblewrap build --skipPwaValidation < /dev/null
 
       - name: Sign & align APK (apksigner)
         run: |
