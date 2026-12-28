@@ -1,0 +1,29 @@
+name: Cek SHA-256 Keystore
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sha256:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Tampilkan SHA-256 Fingerprint
+        env:
+          KS_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -e
+          echo "$KS_BASE64" | tr -d '[:space:]' | base64 -d > upload-keystore.jks
+          keytool -list -v \
+            -keystore upload-keystore.jks \
+            -storepass "$KS_PASS" \
+            -alias "$KEY_ALIAS" > cert-info.txt
+          grep -E "Alias name:|SHA256:" cert-info.txt
+          
