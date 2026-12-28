@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.interexstudio.ubinovastudio",
+      "sha256_cert_fingerprints": [
+        "08:A6:9F:37:16:38:CB:87:36:F3:98:47:A9:C8:CF:B2:D9:FA:92:A0:F7:9E:F4:85:F4:38:F3:DD:B5:DD:A7:D4"
+      ]
+    }
+  }
+]
