@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F8F5EE"/>
+      <stop offset="100%" stop-color="#ECE5D6"/>
+    </linearGradient>
+    <linearGradient id="goldTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DFC186"/>
+      <stop offset="55%" stop-color="#C49A52"/>
+      <stop offset="100%" stop-color="#9E7632"/>
+    </linearGradient>
+    <linearGradient id="graniteTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A737C"/>
+      <stop offset="100%" stop-color="#294850"/>
+    </linearGradient>
+    <linearGradient id="marbleTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EBE5D8"/>
+    </linearGradient>
+    <linearGradient id="ceramicTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7C8B3"/>
+      <stop offset="100%" stop-color="#C48862"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#1E293B" flood-opacity="0.13"/>
+    </filter>
+  </defs>
+
+  <!-- Soft Light Porcelain Squircle -->
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#bg)" stroke="#E2DACB" stroke-width="6"/>
+
+  <!-- Subtle architectural blueprint hairline grid -->
+  <g stroke="#DBD3C2" stroke-width="1.5" opacity="0.55">
+    <line x1="92" y1="42" x2="92" y2="470"/>
+    <line x1="420" y1="42" x2="420" y2="470"/>
+    <line x1="42" y1="92" x2="470" y2="92"/>
+    <line x1="42" y1="420" x2="470" y2="420"/>
+  </g>
+
+  <!-- Corner drafting ticks -->
+  <g stroke="#B88B44" stroke-width="4.5" stroke-linecap="round" opacity="0.65">
+    <path d="M66 88 L66 66 L88 66" fill="none"/>
+    <path d="M424 66 L446 66 L446 88" fill="none"/>
+    <path d="M66 424 L66 446 L88 446" fill="none"/>
+    <path d="M424 446 L446 446 L446 424" fill="none"/>
+  </g>
+
+  <!-- Isometric 2x2 Floating Floor Tile Cluster (centered cleanly) -->
+  <g transform="translate(0, 22)" filter="url(#softShadow)">
+    <!-- Subtle integrated base plinth directly under tiles -->
+    <polygon points="256,338 416,246 416,258 256,352 96,258 96,246" fill="#D5CCBA" opacity="0.55"/>
+
+    <!-- Back Tile: Marble -->
+    <g>
+      <polygon points="256,112 329,154 256,196 183,154" fill="url(#marbleTile)" stroke="#FFFFFF" stroke-width="2.5"/>
+      <polygon points="183,154 256,196 256,214 183,172" fill="#E3DDD0"/>
+      <polygon points="329,154 256,196 256,214 329,172" fill="#D2CBBD"/>
+      <path d="M214,158 Q242,146 266,162 T302,150" fill="none" stroke="#C5A875" stroke-width="2.2" opacity="0.72" stroke-linecap="round"/>
+      <path d="M226,174 Q252,168 278,178" fill="none" stroke="#B7AEA0" stroke-width="1.5" opacity="0.55" stroke-linecap="round"/>
+    </g>
+
+    <!-- Left Tile: Warm Terracotta Ceramic -->
+    <g>
+      <polygon points="175,160 248,202 175,244 102,202" fill="url(#ceramicTile)" stroke="#F5E5D9" stroke-width="2"/>
+      <polygon points="102,202 175,244 175,264 102,222" fill="#AF724D"/>
+      <polygon points="248,202 175,244 175,264 248,222" fill="#98603E"/>
+      <polygon points="175,174 226,202 175,230 124,202" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.4"/>
+    </g>
+
+    <!-- Right Tile: Architectural Granite Teal-Slate -->
+    <g>
+      <polygon points="337,160 410,202 337,244 264,202" fill="url(#graniteTile)" stroke="#7BA2AA" stroke-width="2"/>
+      <polygon points="264,202 337,244 337,264 264,222" fill="#21393F"/>
+      <polygon points="410,202 337,244 337,264 410,222" fill="#182C31"/>
+      <circle cx="314" cy="196" r="2.4" fill="#E0EEF0" opacity="0.6"/>
+      <circle cx="348" cy="186" r="1.9" fill="#C4D7DB" opacity="0.55"/>
+      <circle cx="364" cy="204" r="2.5" fill="#E8F2F4" opacity="0.5"/>
+      <circle cx="332" cy="216" r="1.9" fill="#C4D7DB" opacity="0.55"/>
+      <circle cx="306" cy="208" r="1.7" fill="#9BBBC2" opacity="0.55"/>
+    </g>
+
+    <!-- Front Hero Tile: Champagne Gold -->
+    <g>
+      <polygon points="256,216 333,260 256,304 179,260" fill="url(#goldTile)" stroke="#F7E8CC" stroke-width="2.5"/>
+      <polygon points="179,260 256,304 256,326 179,282" fill="#9E732D"/>
+      <polygon points="333,260 256,304 256,326 333,282" fill="#805B21"/>
+      <polygon points="256,220 296,242 220,282 184,260" fill="#FFF8EA" opacity="0.14"/>
+      <polygon points="256,232 308,260 256,288 204,260" fill="none" stroke="#FFF6E5" stroke-width="2" opacity="0.55"/>
+    </g>
+
+    <!-- Crisp dimension ticks snug beneath the cluster -->
+    <g>
+      <line x1="108" y1="256" x2="256" y2="342" stroke="#B88B44" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="404" y1="256" x2="256" y2="342" stroke="#355D66" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="256" cy="342" r="6.5" fill="#FFFFFF" stroke="#B88B44" stroke-width="3.2"/>
+    </g>
+  </g>
+
+  <!-- Crisp Four-Point Luxury Sparkle -->
+  <g transform="translate(362, 118)">
+    <path d="M0,-24 C3,-6 6,-3 24,0 C6,3 3,6 0,24 C-3,6 -6,3 -24,0 C-6,-3 -3,-6 0,-24 Z" fill="#C49A52"/>
+    <circle cx="0" cy="0" r="3.6" fill="#FFFDF8"/>
+  </g>
+</svg>
