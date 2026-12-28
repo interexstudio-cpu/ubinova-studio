@@ -36,13 +36,11 @@ jobs:
         run: |
           npm install -g @bubblewrap/cli
 
-      - name: Configure Bubblewrap & build TWA project
-        timeout-minutes: 18
+      - name: Generate Android TWA project
         env:
           JAVA_HOME: ${{ steps.java.outputs.path }}
         run: |
           set -e
-          ls -la "$ANDROID_HOME" || true
           mkdir -p twa ~/.bubblewrap
           cat > ~/.bubblewrap/config.json <<EOF
           {
@@ -72,30 +70,75 @@ jobs:
           }
           EOF
           cd twa
-          printf 'n\n' | bubblewrap update --skipPwaValidation || true
-          printf 'n\n' | bubblewrap build --skipPwaValidation
+          printf '1.0.0\n' | bubblewrap update --skipPwaValidation
+          test -f gradlew
 
-      - name: Sign & align APK (apksigner)
+      - name: Build AAB & APK with Gradle
+        timeout-minutes: 18
+        env:
+          JAVA_HOME: ${{ steps.java.outputs.path }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -e
+          cd twa
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode 1/" app/build.gradle
+          sed -i -E "s/versionName[[:space:]]+['\"][^'\"]*['\"]/versionName '1.0.0'/" app/build.gradle
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+          ./gradlew bundleRelease assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="${GITHUB_WORKSPACE}/upload-keystore.jks" \
+            -Pandroid.injected.signing.store.password="${KS_PASS}" \
+            -Pandroid.injected.signing.key.alias="${KEY_ALIAS}" \
+            -Pandroid.injected.signing.key.password="${KEY_PASS}"
+
+      - name: Sign & verify AAB and APK
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -e
           ANDROID_BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
-          UNSIGNED_APK="twa/app/build/outputs/apk/release/app-release-unsigned.apk"
-          ALIGNED_APK="twa/app/build/outputs/apk/release/ubinova-studio-aligned.apk"
-          SIGNED_APK="twa/app/build/outputs/apk/release/ubinova-studio-signed.apk"
-          "$ANDROID_BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
-          "$ANDROID_BUILD_TOOLS/apksigner" sign \
-            --ks upload-keystore.jks \
-            --ks-key-alias "${{ secrets.KEY_ALIAS }}" \
-            --ks-pass "pass:${{ secrets.KEYSTORE_PASSWORD }}" \
-            --key-pass "pass:${{ secrets.KEY_PASSWORD }}" \
-            --out "$SIGNED_APK" \
-            "$ALIGNED_APK"
+
+          AAB_IN=$(find twa/app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          test -n "$AAB_IN"
+          cp "$AAB_IN" app-release.aab
+          if ! unzip -l app-release.aab | grep -qE 'META-INF/.*\.(RSA|DSA|EC)$'; then
+            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+              -keystore upload-keystore.jks \
+              -storepass "$KS_PASS" \
+              -keypass "$KEY_PASS" \
+              app-release.aab \
+              "$KEY_ALIAS"
+          fi
+          jarsigner -verify app-release.aab
+
+          APK_IN=$(find twa/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          test -n "$APK_IN"
+          if "$ANDROID_BUILD_TOOLS/apksigner" verify "$APK_IN" >/dev/null 2>&1; then
+            cp "$APK_IN" ubinova-studio-signed.apk
+          else
+            "$ANDROID_BUILD_TOOLS/zipalign" -p -f 4 "$APK_IN" ubinova-studio-aligned.apk
+            "$ANDROID_BUILD_TOOLS/apksigner" sign \
+              --ks upload-keystore.jks \
+              --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass "pass:$KS_PASS" \
+              --key-pass "pass:$KEY_PASS" \
+              --out ubinova-studio-signed.apk \
+              ubinova-studio-aligned.apk
+          fi
+          "$ANDROID_BUILD_TOOLS/apksigner" verify ubinova-studio-signed.apk
 
       - name: Upload AAB and APK artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ubinova-studio-release
           path: |
-            twa/app/build/outputs/bundle/release/app-release.aab
-            twa/app/build/outputs/apk/release/ubinova-studio-signed.apk
+            app-release.aab
+            ubinova-studio-signed.apk
             
