@@ -56,17 +56,52 @@ jobs:
             "launcherName": "Ubinova",
             "display": "standalone",
             "themeColor": "#FFFFFF",
+            "themeColorDark": "#000000",
             "navigationColor": "#FFFFFF",
+            "navigationColorDark": "#000000",
+            "navigationDividerColor": "#FFFFFF",
+            "navigationDividerColorDark": "#000000",
             "backgroundColor": "#FFFFFF",
+            "enableNotifications": false,
             "startUrl": "/ubinova-studio/",
             "iconUrl": "https://interexstudio-cpu.github.io/ubinova-studio/icon-512.png",
             "maskableIconUrl": "https://interexstudio-cpu.github.io/ubinova-studio/icon-512.png",
-            "appVersionName": "1.0.0",
-            "appVersionCode": 1,
+            "splashScreenFadeOutDuration": 300,
             "signingKey": {
               "path": "../upload-keystore.jks",
               "alias": "ubinova_release"
-            }
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://interexstudio-cpu.github.io/ubinova-studio/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {
+              "locationDelegation": {
+                "enabled": false
+              },
+              "playBilling": {
+                "enabled": false
+              }
+            },
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "fullScopeUrl": "https://interexstudio-cpu.github.io/ubinova-studio/",
+            "minSdkVersion": 21,
+            "orientation": "default",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": [],
+            "protocolHandlers": [],
+            "fileHandlers": [],
+            "launchHandlerClientMode": "",
+            "displayOverride": [],
+            "appVersion": "1.0.0"
           }
           EOF
           cd twa
@@ -87,6 +122,7 @@ jobs:
           chmod +x gradlew
           sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode 1/" app/build.gradle
           sed -i -E "s/versionName[[:space:]]+['\"][^'\"]*['\"]/versionName '1.0.0'/" app/build.gradle
+          sed -n '1,80p' app/build.gradle
           if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           fi
@@ -141,4 +177,3 @@ jobs:
           path: |
             app-release.aab
             ubinova-studio-signed.apk
-            
