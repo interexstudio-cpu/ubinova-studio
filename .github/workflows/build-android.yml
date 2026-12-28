@@ -7,6 +7,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -37,9 +40,9 @@ jobs:
         timeout-minutes: 18
         env:
           JAVA_HOME: ${{ steps.java.outputs.path }}
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
         run: |
           set -e
+          ls -la "$ANDROID_HOME" || true
           mkdir -p twa ~/.bubblewrap
           cat > ~/.bubblewrap/config.json <<EOF
           {
@@ -69,8 +72,8 @@ jobs:
           }
           EOF
           cd twa
-          bubblewrap update --skipPwaValidation < /dev/null || true
-          bubblewrap build --skipPwaValidation < /dev/null
+          printf 'n\n' | bubblewrap update --skipPwaValidation || true
+          printf 'n\n' | bubblewrap build --skipPwaValidation
 
       - name: Sign & align APK (apksigner)
         run: |
