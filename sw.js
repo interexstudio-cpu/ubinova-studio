@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ariptiles-v3';
+const CACHE_NAME = 'ariptiles-v4';
 const ASSETS = [
   './',
   './index.html',
