@@ -2793,6 +2793,7 @@
   const SALT = "ARIPTILES-2026:";
   const ALLOWED = new Set([
     "5a40219c530fd3fc795c016c1b3ae42e21611420f5cd7f3194e15c86b593c005",
+    "7acdf0c56f6a51c9d1bcee72579874c3aad14ecb24c830a81b0bacb6b6cc6955",
     "6084a02145b4be35e28d1058ae7914474f4c85576762165e1465c84c1421aa0d",
     "c5fc5299df4d83e32c816fe085c4f973d9ec6a8e8078b57bf0eb574d0278bd52"
   ]);
@@ -2826,10 +2827,17 @@
   btn?.addEventListener("click", async () => {
     const code = (inp?.value || "").trim();
     if (!code) { msg.textContent = "Kode wajib diisi."; return; }
-    const h = await digest(SALT + code);
-    if (!ALLOWED.has(h)) { msg.textContent = "Kode tidak valid."; return; }
-    try { localStorage.setItem(KEY, h); } catch {}
-    inp.value = ""; msg.textContent = ""; sync();
+    try {
+      const h = await digest(SALT + code);
+      if (!ALLOWED.has(h)) {
+        msg.textContent = "Kode tidak valid. h=" + h.slice(0, 12);
+        return;
+      }
+      try { localStorage.setItem(KEY, h); } catch {}
+      inp.value = ""; msg.textContent = ""; sync();
+    } catch (e) {
+      msg.textContent = "ERR: " + (e && e.message ? e.message : String(e));
+    }
   });
   sync();
   document.addEventListener("DOMContentLoaded", sync);
