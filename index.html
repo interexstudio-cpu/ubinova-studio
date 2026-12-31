@@ -2778,6 +2778,64 @@
   </style>
 </head>
 <body>
+<!-- ARIPTILES_LOCK_START -->
+<div id="arip-lock" style="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#141210;padding:20px;">
+  <div style="width:100%;max-width:360px;background:#fff;border-radius:16px;padding:20px;font-family:system-ui,sans-serif;">
+    <h3 style="margin:0 0 6px;font-size:18px;">Aktivasi AripTiles</h3>
+    <p style="margin:0 0 14px;font-size:13px;color:#555;">Masukkan kode aktivasi permanen dari admin.</p>
+    <input id="arip-code" type="password" placeholder="Kode aktivasi" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:10px;margin-bottom:12px;">
+    <button id="arip-unlock" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#b45309;color:#fff;font-weight:600;">Aktifkan</button>
+    <div id="arip-msg" style="margin-top:10px;font-size:12px;color:#b91c1c;"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const SALT = "ARIPTILES-2026:";
+  const ALLOWED = new Set([
+    "5a40219c530fd3fc795c016c1b3ae42e21611420f5cd7f3194e15c86b593c005",
+    "6084a02145b4be35e28d1058ae7914474f4c85576762165e1465c84c1421aa0d",
+    "c5fc5299df4d83e32c816fe085c4f973d9ec6a8e8078b57bf0eb574d0278bd52"
+  ]);
+  const KEY = "aripTilesAuthPermV2";
+  const el = document.getElementById("arip-lock");
+  const inp = document.getElementById("arip-code");
+  const btn = document.getElementById("arip-unlock");
+  const msg = document.getElementById("arip-msg");
+  const fb = s => {
+    let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 2654435761);
+      h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  };
+  const digest = async t => {
+    if (window.crypto && crypto.subtle) {
+      const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+      return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+    }
+    return fb(t);
+  };
+  const ok = () => {
+    try { const h = localStorage.getItem(KEY); return Boolean(h && ALLOWED.has(h)); } catch { return false; }
+  };
+  const sync = () => { if (el) el.style.display = ok() ? "none" : "flex"; };
+  btn?.addEventListener("click", async () => {
+    const code = (inp?.value || "").trim();
+    if (!code) { msg.textContent = "Kode wajib diisi."; return; }
+    const h = await digest(SALT + code);
+    if (!ALLOWED.has(h)) { msg.textContent = "Kode tidak valid."; return; }
+    try { localStorage.setItem(KEY, h); } catch {}
+    inp.value = ""; msg.textContent = ""; sync();
+  });
+  sync();
+  document.addEventListener("DOMContentLoaded", sync);
+})();
+</script>
+<!-- ARIPTILES_LOCK_END -->
   <div class="app-shell">
 
     <!-- Dedicated Print Letterhead (Visible only in Browser Print) -->
@@ -6550,58 +6608,6 @@
       updateHistoryCount();
     })();
   </script>
-<!-- ARIPTILES_LOCK_START -->
-<div id="arip-lock" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,18,15,.82);padding:20px;">
-  <div style="width:100%;max-width:360px;background:#fff;border-radius:16px;padding:20px;font-family:system-ui,sans-serif;">
-    <h3 style="margin:0 0 6px;font-size:18px;">Aktivasi AripTiles</h3>
-    <p style="margin:0 0 14px;font-size:13px;color:#555;">Masukkan kode aktivasi permanen dari admin.</p>
-    <input id="arip-code" type="password" placeholder="Kode aktivasi" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:10px;margin-bottom:12px;">
-    <button id="arip-unlock" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#b45309;color:#fff;font-weight:600;">Aktifkan</button>
-    <div id="arip-msg" style="margin-top:10px;font-size:12px;color:#b91c1c;"></div>
-  </div>
-</div>
-<script>
-(() => {
-  const SALT = "ARIPTILES-2026:";
-  const ALLOWED_HASHES = new Set([
-    "5a40219c530fd3fc795c016c1b3ae42e21611420f5cd7f3194e15c86b593c005",
-    "6084a02145b4be35e28d1058ae7914474f4c85576762165e1465c84c1421aa0d",
-    "c5fc5299df4d83e32c816fe085c4f973d9ec6a8e8078b57bf0eb574d0278bd52"
-  ]);
-  const STORAGE_KEY = "aripTilesAuthPermV1";
-  const el = document.getElementById("arip-lock");
-  const inp = document.getElementById("arip-code");
-  const btn = document.getElementById("arip-unlock");
-  const msg = document.getElementById("arip-msg");
 
-  async function sha256Hex(text) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-  }
-
-  function isValidAuth() {
-    try {
-      const h = localStorage.getItem(STORAGE_KEY);
-      return Boolean(h && ALLOWED_HASHES.has(h));
-    } catch { return false; }
-  }
-
-  function syncLock() { el.style.display = isValidAuth() ? "none" : "flex"; }
-
-  btn.addEventListener("click", async () => {
-    const code = (inp.value || "").trim();
-    if (!code) { msg.textContent = "Kode wajib diisi."; return; }
-    const h = await sha256Hex(SALT + code);
-    if (!ALLOWED_HASHES.has(h)) { msg.textContent = "Kode tidak valid."; return; }
-    localStorage.setItem(STORAGE_KEY, h);
-    inp.value = "";
-    msg.textContent = "";
-    syncLock();
-  });
-
-  syncLock();
-})();
-</script>
-<!-- ARIPTILES_LOCK_END -->
 </body>
 </html>
