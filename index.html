@@ -6550,5 +6550,58 @@
       updateHistoryCount();
     })();
   </script>
+<!-- ARIPTILES_LOCK_START -->
+<div id="arip-lock" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(20,18,15,.82);padding:20px;">
+  <div style="width:100%;max-width:360px;background:#fff;border-radius:16px;padding:20px;font-family:system-ui,sans-serif;">
+    <h3 style="margin:0 0 6px;font-size:18px;">Aktivasi AripTiles</h3>
+    <p style="margin:0 0 14px;font-size:13px;color:#555;">Masukkan kode aktivasi permanen dari admin.</p>
+    <input id="arip-code" type="password" placeholder="Kode aktivasi" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #ccc;border-radius:10px;margin-bottom:12px;">
+    <button id="arip-unlock" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#b45309;color:#fff;font-weight:600;">Aktifkan</button>
+    <div id="arip-msg" style="margin-top:10px;font-size:12px;color:#b91c1c;"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const SALT = "ARIPTILES-2026:";
+  const ALLOWED_HASHES = new Set([
+    "5a40219c530fd3fc795c016c1b3ae42e21611420f5cd7f3194e15c86b593c005",
+    "6084a02145b4be35e28d1058ae7914474f4c85576762165e1465c84c1421aa0d",
+    "c5fc5299df4d83e32c816fe085c4f973d9ec6a8e8078b57bf0eb574d0278bd52"
+  ]);
+  const STORAGE_KEY = "aripTilesAuthPermV1";
+  const el = document.getElementById("arip-lock");
+  const inp = document.getElementById("arip-code");
+  const btn = document.getElementById("arip-unlock");
+  const msg = document.getElementById("arip-msg");
+
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function isValidAuth() {
+    try {
+      const h = localStorage.getItem(STORAGE_KEY);
+      return Boolean(h && ALLOWED_HASHES.has(h));
+    } catch { return false; }
+  }
+
+  function syncLock() { el.style.display = isValidAuth() ? "none" : "flex"; }
+
+  btn.addEventListener("click", async () => {
+    const code = (inp.value || "").trim();
+    if (!code) { msg.textContent = "Kode wajib diisi."; return; }
+    const h = await sha256Hex(SALT + code);
+    if (!ALLOWED_HASHES.has(h)) { msg.textContent = "Kode tidak valid."; return; }
+    localStorage.setItem(STORAGE_KEY, h);
+    inp.value = "";
+    msg.textContent = "";
+    syncLock();
+  });
+
+  syncLock();
+})();
+</script>
+<!-- ARIPTILES_LOCK_END -->
 </body>
 </html>
