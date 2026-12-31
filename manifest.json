@@ -1,26 +1,21 @@
 {
-  "name": "Ubinova Studio — Penghitung Kebutuhan Lantai Keramik, Granite, & Marmer Otomatis",
-  "short_name": "Ubinova Studio",
-  "description": "Penghitung kebutuhan lantai keramik, granite, & marmer otomatis. Presisi lapangan, 100% offline, denah pola otomatis, cetak PDF. By Samsul Muarif & Interex Studio.",
+  "name": "AripTiles – Kalkulator Lantai",
+  "short_name": "AripTiles",
+  "description": "Hitung otomatis keramik, granite, marmer, semen, pasir, mortar & RAB material. 100% offline, denah pola otomatis, ekspor PDF.",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#F6F3ED",
-  "theme_color": "#F6F3ED",
-  "lang": "id",
+  "background_color": "#f6f3ed",
+  "theme_color": "#b45309",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
       "src": "icon.svg",
