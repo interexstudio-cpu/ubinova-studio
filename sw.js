@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ubinova-studio-v1';
+const CACHE_NAME = 'ariptiles-v2';
 const ASSETS = [
   './',
   './index.html',
