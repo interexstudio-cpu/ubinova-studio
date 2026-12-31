@@ -52,8 +52,8 @@ jobs:
           {
             "packageId": "com.interexstudio.ubinovastudio",
             "host": "interexstudio-cpu.github.io",
-            "name": "Ubinova Studio",
-            "launcherName": "Ubinova",
+            "name": "AripTiles-Kalkulator Lantai",
+            "launcherName": "AripTiles",
             "display": "standalone",
             "themeColor": "#FFFFFF",
             "themeColorDark": "#000000",
